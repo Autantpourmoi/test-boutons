@@ -55,8 +55,12 @@
   .lampe svg { width: 58%; height: 58%; }
   .lampe.allumee { background: var(--lampe-on); box-shadow: 0 0 28px 10px rgba(255,201,74,.7); }
 
-  #detail { display: none; text-align: left; font-size: 14px; background: #fff; border-radius: 12px; padding: 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; width: 100%; }
-  .lien-discret { font: inherit; background: none; border: 0; color: #777; font-size: 16px; text-decoration: underline; }
+  /* Écran de fin : l'envoi se fait tout seul, la personne n'a rien à toucher. */
+  .etat { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 8em; justify-content: center; font-size: 22px; }
+  .etat.reussi { color: var(--vert); font-weight: 700; }
+  .etat.souci { background: var(--doux-fond); color: var(--doux); border-radius: 12px; padding: 14px; font-weight: 600; }
+  .coche { width: 84px; height: 84px; border-radius: 50%; background: var(--vert); display: flex; align-items: center; justify-content: center; }
+  .coche svg { width: 52px; height: 52px; }
 </style>
 </head>
 <body>
@@ -96,10 +100,8 @@
 <section class="ecran centre" id="fin">
   <h1>Merci, c'est fini !</h1>
   <p>Vous savez maintenant tapoter un écran.</p>
-  <p id="phrase-envoi">Touchez le bouton vert pour envoyer le résultat à Luc par message.</p>
-  <button class="gros-bouton" id="envoyer">Envoyer à Luc</button>
-  <button class="lien-discret" id="voir">Voir le détail</button>
-  <div id="detail"></div>
+  <div class="etat" id="etat"></div>
+  <button class="gros-bouton" id="reessayer" style="display:none">Réessayer</button>
 </section>
 
 <script>
@@ -204,20 +206,44 @@ function resume() {
   return lignes.join("\n");
 }
 
+// --- Envoi automatique du résumé vers le formulaire Google de Luc (la personne ne touche rien).
+// Le formulaire ne contient qu'une case « Résultat » ; aucun nom, aucun numéro n'est envoyé.
+const FORMULAIRE = "https://docs.google.com/forms/d/e/1FAIpQLSeYP487otPjYMDWY9tBmjprEMnzCWroogljJayffsouu4_vxA/formResponse";
+const CASE_RESULTAT = "entry.1820461337";
+const COCHE = `<div class="coche"><svg viewBox="0 0 52 52" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 27l10 10 18-22"/></svg></div>`;
+let texteFinal = "";
+
+async function envoyer() {
+  const etat = $("etat");
+  $("reessayer").style.display = "none";
+  etat.className = "etat"; etat.textContent = "J'envoie votre résultat à Luc, un instant…";
+  const stop = new AbortController();
+  const minuteur = setTimeout(() => stop.abort(), 15000);
+  try {
+    // « no-cors » : Google ne laisse pas lire sa réponse ; si rien n'a planté, c'est parti.
+    await fetch(FORMULAIRE, { method: "POST", mode: "no-cors", body: new URLSearchParams({ [CASE_RESULTAT]: texteFinal }), signal: stop.signal });
+    clearTimeout(minuteur);
+    etat.className = "etat reussi";
+    etat.innerHTML = COCHE + "<div>C'est fait. Luc a reçu votre résultat.</div>";
+  } catch (e) {
+    clearTimeout(minuteur);
+    etat.className = "etat souci";
+    etat.textContent = "Oups, le résultat n'est pas parti. Ce n'est pas vous. Touchez « Réessayer ». Si ça ne marche pas, dites simplement à Luc que ça n'a pas marché.";
+    $("reessayer").style.display = "";
+  }
+}
+
 function terminer() {
-  const texte = resume();
-  $("detail").textContent = texte;
-  try { localStorage.setItem("test-toucher-" + Date.now(), texte); } catch (e) {}
-  const luc = (location.hash.match(/luc=([+0-9]+)/) || [])[1];
-  if (!luc) { $("envoyer").style.display = "none"; $("phrase-envoi").textContent = "Montrez cet écran à Luc."; $("detail").style.display = "block"; $("voir").style.display = "none"; }
-  $("envoyer").onclick = () => { location.href = `sms:${luc}&body=${encodeURIComponent(texte)}`; };
+  texteFinal = resume() + "\nappareil: " + navigator.userAgent;
+  try { localStorage.setItem("test-toucher-" + Date.now(), texteFinal); } catch (e) {}
   montrer("fin");
+  envoyer();
 }
 
 // Les boutons de navigation réagissent à tout toucher, même long : on ne bloque jamais la personne entre deux exercices.
 document.querySelectorAll("[data-aller]").forEach(b => b.addEventListener("pointerup", () => montrer(b.dataset.aller)));
 $("suite-lampes").addEventListener("pointerup", terminer);
-$("voir").onclick = () => { const d = $("detail"); d.style.display = d.style.display === "block" ? "none" : "block"; };
+$("reessayer").addEventListener("pointerup", envoyer);
 </script>
 </body>
 </html>
