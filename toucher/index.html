@@ -35,19 +35,20 @@
   .gros-bouton { font: inherit; font-size: 23px; font-weight: 700; border: 0; border-radius: 16px; padding: 18px 24px; background: var(--vert); color: #fff; width: 100%; max-width: 420px; flex: none; }
   .consigne { font-size: 23px; font-weight: 600; }
   .aide-son { font-size: 17px; color: var(--doux); background: var(--doux-fond); border-radius: 12px; padding: 8px 12px; max-width: 420px; }
-  .zone { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  .zone { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; container-type: size; }
   .message { min-height: 3.2em; font-size: 20px; border-radius: 12px; padding: 10px 14px; width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: center; }
   .message.conseil { background: var(--doux-fond); color: var(--doux); }
   .message.bravo { background: var(--vert-clair); color: var(--vert); font-weight: 600; }
 
   /* La sonnette */
-  #sonnette { width: min(60vw, 240px); height: min(60vw, 240px); border-radius: 50%; background: #fff; box-shadow: 0 6px 0 #e3c9a4, 0 10px 24px rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center; }
+  /* La sonnette rétrécit si la place manque (barres du navigateur) : elle ne doit jamais recouvrir les ronds ni le texte. */
+  #sonnette { width: min(60vw, 240px, 92cqh); height: min(60vw, 240px, 92cqh); border-radius: 50%; background: #fff; box-shadow: 0 6px 0 #e3c9a4, 0 10px 24px rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center; }
   #sonnette svg { width: 55%; height: 55%; }
   #sonnette.sonne svg { animation: secoue .5s; }
   @keyframes secoue { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-14deg) } 40% { transform: rotate(12deg) } 60% { transform: rotate(-8deg) } 80% { transform: rotate(5deg) } }
   .ding { font-size: 30px; font-weight: 700; color: var(--orange); height: 1.2em; }
-  .points { display: flex; gap: 10px; }
-  .points span { width: 18px; height: 18px; border-radius: 50%; background: var(--lampe-off); }
+  .points { display: flex; gap: 14px; margin: 6px 0; }
+  .points span { width: 22px; height: 22px; border-radius: 50%; background: #b9ae9c; }
   .points span.fait { background: var(--vert); }
 
   /* Les lampes, de plus en plus petites */
@@ -77,7 +78,7 @@
 
 <!-- 1. La sonnette -->
 <section class="ecran" id="sonnette-ecran">
-  <p class="consigne">Tapotez la sonnette, d'un petit coup léger.</p>
+  <p class="consigne">Tapotez la sonnette 3 fois, d'un petit coup léger.</p>
   <p class="aide-son">Vous n'entendez pas « ding » ? Ce n'est pas grave. Votre téléphone est peut-être en silence, ou le son est très bas.</p>
   <div class="points" id="points-sonnette"><span></span><span></span><span></span></div>
   <div class="zone" id="zone-sonnette">
@@ -92,7 +93,7 @@
 
 <!-- 2. Les lampes -->
 <section class="ecran" id="lampes-ecran">
-  <p class="consigne">Allumez les lampes, une par une, d'un petit coup léger.</p>
+  <p class="consigne">Allumez les 5 lampes, une par une, d'un petit coup léger.</p>
   <div class="zone" id="zone-lampes"><div class="lampes" id="lampes"></div></div>
   <div class="message" id="msg-lampes"></div>
   <button class="gros-bouton" id="suite-lampes" style="visibility:hidden">Continuer</button>
