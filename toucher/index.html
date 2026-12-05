@@ -34,6 +34,7 @@
   .centre { justify-content: center; }
   .gros-bouton { font: inherit; font-size: 23px; font-weight: 700; border: 0; border-radius: 16px; padding: 18px 24px; background: var(--vert); color: #fff; width: 100%; max-width: 420px; flex: none; }
   .consigne { font-size: 23px; font-weight: 600; }
+  .aide-son { font-size: 17px; color: var(--doux); background: var(--doux-fond); border-radius: 12px; padding: 8px 12px; max-width: 420px; }
   .zone { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; }
   .message { min-height: 3.2em; font-size: 20px; border-radius: 12px; padding: 10px 14px; width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: center; }
   .message.conseil { background: var(--doux-fond); color: var(--doux); }
@@ -77,6 +78,7 @@
 <!-- 1. La sonnette -->
 <section class="ecran" id="sonnette-ecran">
   <p class="consigne">Tapotez la sonnette, d'un petit coup léger.</p>
+  <p class="aide-son">Vous n'entendez pas « ding » ? Ce n'est pas grave. Votre téléphone est peut-être en silence, ou le son est très bas.</p>
   <div class="points" id="points-sonnette"><span></span><span></span><span></span></div>
   <div class="zone" id="zone-sonnette">
     <div id="sonnette" data-cible="sonnette">
