@@ -28,7 +28,12 @@ input[type=text],textarea{width:100%;font:inherit;padding:14px 16px;border:2px s
 textarea{min-height:150px;resize:vertical}
 input[type=text]:focus,textarea:focus{outline:3px solid #E9B48E;border-color:var(--orange)}
 .autre{margin:-2px 0 10px 0}
-.nav{position:sticky;bottom:0;background:var(--creme);padding:16px 0 22px;display:flex;gap:14px;border-top:2px solid #EADFCB;margin-top:10px}
+.nav{position:sticky;bottom:0;background:var(--creme);padding:16px 0 14px;display:flex;flex-wrap:wrap;gap:14px;border-top:2px solid #EADFCB;margin-top:10px}
+.nav .pg{flex:0 0 100%;text-align:center;font-size:14px;line-height:1;color:#A89C8B;margin:-2px 0 0}
+.suite{position:absolute;left:50%;transform:translateX(-50%);top:-50px;background:var(--vert);color:#fff;font-weight:700;font-size:18px;line-height:1;padding:11px 20px;border-radius:24px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.suite[hidden]{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{width:52px;height:52px;display:block;color:var(--texte)}
 .btn{font-family:inherit;font-weight:700;font-size:22px;line-height:1;min-height:64px;padding:0 34px;border-radius:14px;border:2px solid var(--orange);cursor:pointer}
 .btn.pri{background:var(--orange);color:#fff;flex:1}
 .btn.sec{background:#fff;color:var(--orange)}
@@ -88,6 +93,9 @@ const noPapier = a => a.q39==="Pas nécessaire, l'écran suffit";
 const Q = [];
 const q = o => { Q.push(o); return o; };
 const OUINON3 = ["Oui","Non","Je ne sais pas"];
+const COLS12 = ["Je le fais seul(e)","Je le fais avec de l'aide","Je ne le fais pas, mais j'aimerais","Je ne le fais pas, et ça ne m'intéresse pas"];
+const COLS16 = ["Je sais","Je devine","Je ne sais pas"];
+const ICONES = {"Allumer / éteindre": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 12.5a17 17 0 1 0 16 0\"/><path d=\"M24 5v18\"/></svg>", "Le volume": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18h7l10-8v28l-10-8H6z\"/><path d=\"M30 17a10 10 0 0 1 0 14\"/><path d=\"M35 11a18 18 0 0 1 0 26\"/></svg>", "La lampe": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 5H33V13L28 19V41Q28 43 26 43H22Q20 43 20 41V19L15 13Z\"/><path d=\"M24 26v6\"/></svg>", "Les réglages": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.8 10.1 L20.6 4.8 L27.4 4.8 L28.2 10.1 L30.8 11.2 L35.2 8.0 L40.0 12.8 L36.8 17.2 L37.9 19.8 L43.2 20.6 L43.2 27.4 L37.9 28.2 L36.8 30.8 L40.0 35.2 L35.2 40.0 L30.8 36.8 L28.2 37.9 L27.4 43.2 L20.6 43.2 L19.8 37.9 L17.2 36.8 L12.8 40.0 L8.0 35.2 L11.2 30.8 L10.1 28.2 L4.8 27.4 L4.8 20.6 L10.1 19.8 L11.2 17.2 L8.0 12.8 L12.8 8.0 L17.2 11.2Z\"/><circle cx=\"24\" cy=\"24\" r=\"6\"/></svg>", "La flèche de retour": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M41 24H8\"/><path d=\"M20 12L8 24l12 12\"/></svg>", "La loupe": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"21\" cy=\"21\" r=\"13\"/><path d=\"M31 31l12 12\"/></svg>", "La croix": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12l24 24M36 12L12 36\"/></svg>", "Les trois points": "<svg class=\"ico\" viewBox=\"0 0 48 48\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10\" cy=\"24\" r=\"3.4\" fill=\"currentColor\"/><circle cx=\"24\" cy=\"24\" r=\"3.4\" fill=\"currentColor\"/><circle cx=\"38\" cy=\"24\" r=\"3.4\" fill=\"currentColor\"/></svg>"};
 const INTERET = ["Beaucoup","Plutôt","Peu","Pas du tout","Je ne sais pas"];
 
 q({id:"q1",p:"P0",kind:"single",t:`Vous répondez…`,hint:" ",o:[`Pour moi-même : j'ai un téléphone, et c'est de lui qu'on parle`,`Comme proche : j'aide une personne (parent, grand-parent, ami…) avec son téléphone`],
@@ -107,13 +115,22 @@ q({id:"q9",p:"A",show:smart,kind:"single",t:`Depuis quand avez-vous ce télépho
 q({id:"q10",p:"A",show:smart,kind:"single",t:`Qui l'a choisi et réglé ?`,o:["Moi","Un proche","Le vendeur"]});
 q({id:"q11",p:"A",show:smart,kind:"single",t:`Avez-vous utilisé un ordinateur dans votre vie ?`,o:["Jamais","Un peu, à la maison","Régulièrement, au travail","Encore aujourd'hui"]});
 
-q({id:"q12",p:"B",show:smart,kind:"grid",t:`Pour chacune de ces choses, dites où vous en êtes.`,hint:"Une réponse par ligne.",
-  cols:["Je le fais seul(e)","Je le fais avec de l'aide","Je ne le fais pas, mais j'aimerais","Je ne le fais pas, et ça ne m'intéresse pas"],
-  rows:["Appeler quelqu'un","Répondre quand on m'appelle","Écrire un message","Lire un message qu'on m'envoie","Voir et envoyer des photos","Prendre une photo","Voir mes proches en vidéo","Chercher quelque chose sur internet","Ouvrir un lien qu'on m'envoie dans un message","Installer une application","Prendre un rendez-vous (médecin, démarche…)","Regarder mon compte en banque, payer","Trouver mon chemin (plan)","Écouter la radio, de la musique, regarder des vidéos"]});
+q({id:"q12",p:"B",show:smart,kind:"grid",t:`Pour chacune de ces choses, dites où vous en êtes.`,
+  cols:COLS12,
+  rows:["Appeler quelqu'un","Répondre quand on m'appelle","Écrire un message","Lire un message qu'on m'envoie","Voir et envoyer des photos"]});
+q({id:"q12b",p:"B",show:smart,kind:"grid",t:`Pour chacune de ces choses, dites où vous en êtes (suite).`,
+  cols:COLS12,
+  rows:["Prendre une photo","Voir mes proches en vidéo","Chercher quelque chose sur internet","Ouvrir un lien qu'on m'envoie dans un message","Installer une application"]});
+q({id:"q12c",p:"B",show:smart,kind:"grid",t:`Pour chacune de ces choses, dites où vous en êtes (suite et fin).`,
+  cols:COLS12,
+  rows:["Prendre un rendez-vous (médecin, démarche…)","Regarder mon compte en banque, payer","Trouver mon chemin (plan)","Écouter la radio, de la musique, regarder des vidéos"]});
 q({id:"q13",p:"B",show:smart,kind:"single",t:`À quelle fréquence demandez-vous de l'aide pour votre téléphone ?`,o:["Presque jamais","Quelques fois par mois","Chaque semaine","Presque tous les jours"]});
 q({id:"q14",p:"B",show:smart,kind:"single",t:`Quand vous êtes bloqué(e), que faites-vous le plus souvent ?`,o:["Je demande à un proche",`J'essaie seul(e), en touchant au hasard`,`J'attends, ou je laisse tomber`,`J'appelle ou je vais voir le vendeur / un service d'aide`,"Autre :"]});
 q({id:"q15",p:"B",show:smart,kind:"multi",t:`Avec votre téléphone, avez-vous du mal à…`,o:["Lire les petits textes","Bien voir les dessins","Entendre","Toucher le bon endroit avec le doigt","Tenir le téléphone dans la main","Rien de tout cela"],excl:"Rien de tout cela"});
-q({id:"q16",p:"B",show:smart,kind:"grid",t:`Ces petits dessins, que veulent-ils dire pour vous ?`,cols:["Je sais","Je devine","Je ne sais pas"],rows:["←  La flèche","🔍  La loupe","✕  La croix","⋮  Les trois points"]});
+q({id:"q16",p:"B",show:smart,kind:"grid",t:`Ces petits dessins, que veulent-ils dire pour vous ?`,lead:`Quatre dessins que l'on voit sur un téléphone.`,cols:COLS16,
+  icons:true,rows:["Allumer / éteindre","Le volume","La lampe","Les réglages"]});
+q({id:"q16b",p:"B",show:smart,kind:"grid",t:`Ces petits dessins, que veulent-ils dire pour vous ? (suite)`,lead:`Encore quatre dessins.`,cols:COLS16,
+  icons:true,rows:["La flèche de retour","La loupe","La croix","Les trois points"]});
 q({id:"q17",p:"B",show:smart,kind:"single",t:`Quand vous ne savez pas où aller sur un écran, vous…`,o:["Essayez au hasard","Cherchez une logique (en haut, en bas, une flèche)","Arrêtez et demandez à quelqu'un"]});
 q({id:"q18",p:"B",show:smart,kind:"text",t:`Racontez la dernière fois où vous avez été bloqué(e).`,lead:`Que vouliez-vous faire ? Qu'est-ce qui s'est passé ? Écrivez avec vos mots : un proche peut écrire pour vous.`});
 q({id:"q19",p:"B",show:smart,kind:"grid",t:`Quand vous utilisez votre téléphone, vous arrive-t-il d'avoir peur…`,cols:["Jamais","Parfois","Souvent"],rows:["De casser quelque chose","De vous tromper","De supprimer quelque chose par erreur","De vous faire arnaquer"]});
@@ -185,10 +202,13 @@ q({id:"q69",p:"F",show:pro,kind:"text",t:`Qu'est-ce qui vous convaincrait ?`});
 q({id:"q70",p:"G",kind:"multi",t:`Si vous cherchiez de l'aide pour le téléphone (pour vous ou pour un proche), vers qui iriez-vous ?`,o:["Ma famille","Des amis, des voisins","Le vendeur du téléphone, une boutique","La mairie, une association, une médiathèque","Internet","Un professionnel payé (cours, dépannage)","Personne","Autre :"],excl:"Personne"});
 q({id:"q71",p:"G",kind:"multi",t:`Comment aimeriez-vous entendre parler d'un service comme celui-ci ?`,o:["Par ma famille","Par un ami","Par mon médecin ou ma pharmacie","Par ma mairie ou une association","Par ma mutuelle ou ma caisse de retraite","Par un journal, la radio ou la télévision","Dans un magasin de téléphone","Sur internet, les réseaux sociaux","Autre :"]});
 q({id:"q72",p:"G",kind:"single",t:`Qui a rempli ce questionnaire ?`,o:["La personne seule","La personne, avec l'aide d'un proche","Un proche, à sa place","Avec la personne qui mène l'enquête"]});
-q({id:"q73",p:"G",kind:"subs",t:`Accepteriez-vous de tester la méthode quelques semaines, avant sa sortie ?`,lead:`Facultatif.`,subs:[
-  {k:"accord",kind:"single",l:" ",o:["Oui","Non"]},
-  {k:"contact",kind:"text",l:`Un moyen de vous joindre`,show:(a)=>((a.q73||{}).accord==="Oui"),note:`Vos coordonnées ne servent qu'à vous proposer de tester la méthode.`}]});
+q({id:"q73",p:"G",kind:"single",t:`Accepteriez-vous de tester la méthode quelques semaines, avant sa sortie ?`,hint:`Facultatif. Une seule réponse.`,o:["Oui","Non"]});
+q({id:"q74",p:"G",kind:"subs",t:`Si vous le souhaitez, laissez-nous votre prénom et votre adresse e-mail.`,lead:`C'est facultatif. Vous pouvez aussi rester anonyme : laissez simplement les cases vides.`,subs:[
+  {k:"prenom",kind:"text",l:`Votre prénom`},
+  {k:"email",kind:"text",l:`Votre adresse e-mail`,email:true,note:`Nous nous en servons seulement pour vous répondre et, si vous avez accepté de tester, pour vous proposer de le faire.`}]});
 
+const ORDRE_PAGES = ["P0","A","B","C","D","D2","E","G","F"];
+const PAGES = Q.slice().sort((x,y)=>ORDRE_PAGES.indexOf(x.p)-ORDRE_PAGES.indexOf(y.p));
 /* ===== Outils ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -264,11 +284,19 @@ function render(){
   const premier = S.hist.length===0;
   const dernier = f.findIndex(x=>x.id===qq.id)===f.length-1;
   h += `<div style="margin:4px 0 12px"><button class="btn ghost" id="arreter" style="min-height:56px;font-size:20px">Arrêter ou recommencer</button></div>`;
-  h += `<div class="nav">${premier?"":`<button class="btn sec" id="retour">Retour</button>`}<button class="btn pri" id="suivant">${dernier?"Terminer":"Suivant"}</button></div>`;
+  h += `<div class="nav"><div class="suite" id="suite" hidden>La suite est plus bas ↓</div>${premier?"":`<button class="btn sec" id="retour">Retour</button>`}<button class="btn pri" id="suivant">${dernier?"Terminer":"Suivant"}</button><div class="pg" aria-hidden="true">Page ${PAGES.indexOf(qq)+1}</div></div>`;
   app.innerHTML = h;
   bind(qq);
   window.scrollTo(0,0);
+  majSuite();
 }
+function majSuite(){
+  const el=document.getElementById("suite"); if(!el) return;
+  const reste = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+  el.hidden = reste < 70;
+}
+window.addEventListener("scroll",majSuite,{passive:true});
+window.addEventListener("resize",majSuite);
 function optsHTML(qq,name,opts,type,cur){
   const sel = type==="radio" ? [cur] : (cur||[]);
   let h="";
@@ -279,11 +307,15 @@ function optsHTML(qq,name,opts,type,cur){
   });
   return h;
 }
+const NB_MOTS = {4:"quatre",5:"cinq"};
 function gridHTML(qq){
   const cur = S.a[qq.id]||{};
-  let h = `<p class="hint">${esc(qq.hint||"Une réponse par ligne.")}</p><table class="grid"><thead><tr><th></th>${qq.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  const n = qq.rows.length;
+  const hint = (qq.rows.length>1 ? `Il y a ${NB_MOTS[n]||n} ${qq.icons?"dessins":"choses"} sur cet écran. Faites défiler pour tous les voir. ` : "")+"Une réponse par ligne.";
+  let h = `<p class="hint">${esc(qq.hint||hint)}</p><table class="grid"><thead><tr><th></th>${qq.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
   qq.rows.forEach((r,ri)=>{
-    h += `<tr><td>${esc(r)}</td>`+qq.cols.map(c=>`<td class="${cur[r]===c?"on":""}"><label><input type="radio" name="g${ri}" value="${esc(c)}" data-row="${esc(r)}" ${cur[r]===c?"checked":""}><span class="ct">${esc(c)}</span></label></td>`).join("")+`</tr>`;
+    const lab = qq.icons ? ICONES[r]+`<span class="sr">${esc(r)}</span>` : esc(r);
+    h += `<tr><td>${lab}</td>`+qq.cols.map(c=>`<td class="${cur[r]===c?"on":""}"><label><input type="radio" name="g${ri}" value="${esc(c)}" data-row="${esc(r)}" ${cur[r]===c?"checked":""}><span class="ct">${esc(c)}</span></label></td>`).join("")+`</tr>`;
   });
   return h+`</tbody></table>`;
 }
@@ -294,7 +326,7 @@ function subsHTML(qq,subs){
     if(s.show && !s.show(S.a)) return "";
     let h = `<div class="sub" data-sub="${s.k}">`;
     if(s.l && s.l.trim()) h += `<p class="lab">${esc(s.l)}</p>`;
-    if(s.kind==="text") h += `<input type="text" data-subtext="${s.k}" value="${esc(cur[s.k]||"")}" placeholder="${esc(s.ph||"")}" aria-label="${esc(s.l||qq.t)}">`+(s.note?`<p class="small">${esc(s.note)}</p>`:"");
+    if(s.kind==="text") h += `<input type="text"${s.email?' inputmode="email" autocomplete="off" autocapitalize="off"':''} data-subtext="${s.k}" value="${esc(cur[s.k]||"")}" placeholder="${esc(s.ph||"")}" aria-label="${esc(s.l||qq.t)}">`+(s.note?`<p class="small">${esc(s.note)}</p>`:"");
     else {
       let opts = s.noms ? S.names.map(i=>NOMS[i]) : s.o;
       if(s.ex && cur[s.ex]) opts = opts.filter(o=>o!==cur[s.ex]);
@@ -456,13 +488,13 @@ function renderFin(app){
 function renderIntro(app){
   let h=`<div class="bar" aria-hidden="true"><i></i></div><h1>Vous et votre téléphone</h1>
   <div class="card"><p style="margin-top:0"><b>Ce n'est pas un test.</b> Il n'y a pas de bonne ou de mauvaise réponse.</p>
-  <p>Nous préparons une méthode pour apprendre à se servir de son téléphone, à son rythme et sans peur de se tromper. Vos réponses nous aident à la construire.</p>
-  <p>Vos réponses sont anonymes : nous ne vous demandons ni votre nom ni votre numéro. <span class="small">(Sauf si, à la toute fin, vous choisissez de nous laisser un moyen de vous joindre : c'est facultatif.)</span></p>
+  <p>Nous préparons une application pour aider les personnes à se servir de leur téléphone. Avant de la construire, nous voulons savoir ce dont vous avez besoin : c'est le but de ces questions.</p>
+  <p>Vous pouvez rester anonyme. Si vous le souhaitez, vous pourrez nous laisser à la fin votre prénom et votre adresse e-mail, pour que nous puissions vous répondre personnellement ou vous proposer de la tester. C'est facultatif.</p>
   <p style="margin-bottom:0">Vous pouvez passer une question si vous préférez ne pas répondre, sauf la toute première.</p></div>`;
   if(!STOCK_OK) h+=`<div class="essai"><b>Attention</b> : ce navigateur ne garde rien en mémoire (navigation privée ?). Ne fermez pas la page avant la fin, sinon les réponses seraient perdues.</div>`;
   if(reprise) h+=`<div class="note">Un questionnaire a été commencé sur cet ordinateur. Voulez-vous le reprendre ?</div><div class="nav"><button class="btn sec" id="neuf">Recommencer</button><button class="btn pri" id="reprendre">Reprendre où j'en étais</button></div>`;
-  else h+=`<div class="nav"><button class="btn pri" id="suivant">Commencer</button></div>`;
-  app.innerHTML=h;
+  else h+=`<div class="nav"><div class="suite" id="suite" hidden>La suite est plus bas ↓</div><button class="btn pri" id="suivant">Commencer</button></div>`;
+  app.innerHTML=h; majSuite();
   const s=$("#suivant"); if(s) s.onclick=suivant;
   const n=$("#neuf"); if(n) n.onclick=()=>{ S=fresh(); reprise=false; save(); render(); };
   const r=$("#reprendre"); if(r) r.onclick=()=>{ reprise=false; render(); };
