@@ -488,9 +488,9 @@ function renderFin(app){
 function renderIntro(app){
   let h=`<div class="bar" aria-hidden="true"><i></i></div><h1>Vous et votre téléphone</h1>
   <div class="card"><p style="margin-top:0"><b>Ce n'est pas un test.</b> Il n'y a pas de bonne ou de mauvaise réponse.</p>
-  <p>Nous préparons une application pour aider les personnes à se servir de leur téléphone. Avant de la construire, nous voulons savoir ce dont vous avez besoin : c'est le but de ces questions.</p>
-  <p>Vous pouvez rester anonyme. Si vous le souhaitez, vous pourrez nous laisser à la fin votre prénom et votre adresse e-mail, pour que nous puissions vous répondre personnellement ou vous proposer de la tester. C'est facultatif.</p>
-  <p style="margin-bottom:0">Vous pouvez passer une question si vous préférez ne pas répondre, sauf la toute première.</p></div>`;
+  <p style="margin-bottom:0"><b>Nous préparons une application</b> pour aider les personnes à se servir de leur téléphone. Avant de la construire, nous voulons savoir ce dont vous avez besoin.</p></div>
+  <div class="note"><b>Vous pouvez rester anonyme.</b> Si vous le souhaitez, vous pourrez nous laisser à la fin votre prénom et votre adresse e-mail, pour que nous puissions vous répondre personnellement ou vous proposer de la tester. C'est facultatif.</div>
+  <p class="lead">Vous pouvez passer une question si vous préférez ne pas répondre, sauf la toute première.</p>`;
   if(!STOCK_OK) h+=`<div class="essai"><b>Attention</b> : ce navigateur ne garde rien en mémoire (navigation privée ?). Ne fermez pas la page avant la fin, sinon les réponses seraient perdues.</div>`;
   if(reprise) h+=`<div class="note">Un questionnaire a été commencé sur cet ordinateur. Voulez-vous le reprendre ?</div><div class="nav"><button class="btn sec" id="neuf">Recommencer</button><button class="btn pri" id="reprendre">Reprendre où j'en étais</button></div>`;
   else h+=`<div class="nav"><div class="suite" id="suite" hidden>La suite est plus bas ↓</div><button class="btn pri" id="suivant">Commencer</button></div>`;
