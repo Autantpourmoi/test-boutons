@@ -254,6 +254,7 @@ function render(){
   } else {
     h += `<h2>${esc(qq.t)}</h2>`;
     if(qq.lead) h += `<p class="lead">${esc(qq.lead)}</p>`;
+    if(qq.id==="q1") h += `<div class="note" id="alerte" hidden>Pour continuer, choisissez l'une des deux réponses. Cela nous permet de vous poser les bonnes questions.</div>`;
     if(qq.kind==="single") h += `<p class="hint">${esc(qq.hint||"Une seule réponse.")}</p>`+optsHTML(qq,key(qq),optsOf(qq),"radio",S.a[key(qq)]);
     else if(qq.kind==="multi") h += `<p class="hint">${esc(qq.hint||"Plusieurs réponses possibles.")}</p>`+optsHTML(qq,key(qq),optsOf(qq),"checkbox",S.a[key(qq)]||[]);
     else if(qq.kind==="text") h += `<textarea id="t_${qq.id}" aria-label="${esc(qq.t)}">${esc(S.a[qq.id]||"")}</textarea>`;
@@ -376,6 +377,7 @@ function majSubs(app){
 }
 function chrono(){ const q0=S.cur; if(q0==="intro"||q0==="fin")return; const qq=byId(q0); if(!qq)return; const k=key(qq); S.qt[k]=(S.qt[k]||0)+(Date.now()-tq); }
 function suivant(){
+  if(S.cur==="q1" && !S.a.q1){ const m=$("#alerte"); if(m){ m.hidden=false; m.scrollIntoView({block:"center"}); } return; }
   chrono();
   if(S.cur==="intro"){ S.t0=Date.now(); const f=flow(); S.hist=[]; S.cur=f[0].id; save(); render(); return; }
   const f=flow(); const i=f.findIndex(x=>x.id===S.cur); const n=f[i+1];
@@ -456,7 +458,7 @@ function renderIntro(app){
   <div class="card"><p style="margin-top:0"><b>Ce n'est pas un test.</b> Il n'y a pas de bonne ou de mauvaise réponse.</p>
   <p>Nous préparons une méthode pour apprendre à se servir de son téléphone, à son rythme et sans peur de se tromper. Vos réponses nous aident à la construire.</p>
   <p>Vos réponses sont anonymes : nous ne vous demandons ni votre nom ni votre numéro. <span class="small">(Sauf si, à la toute fin, vous choisissez de nous laisser un moyen de vous joindre : c'est facultatif.)</span></p>
-  <p style="margin-bottom:0">Vous pouvez passer une question si vous préférez ne pas répondre.</p></div>`;
+  <p style="margin-bottom:0">Vous pouvez passer une question si vous préférez ne pas répondre, sauf la toute première.</p></div>`;
   if(!STOCK_OK) h+=`<div class="essai"><b>Attention</b> : ce navigateur ne garde rien en mémoire (navigation privée ?). Ne fermez pas la page avant la fin, sinon les réponses seraient perdues.</div>`;
   if(reprise) h+=`<div class="note">Un questionnaire a été commencé sur cet ordinateur. Voulez-vous le reprendre ?</div><div class="nav"><button class="btn sec" id="neuf">Recommencer</button><button class="btn pri" id="reprendre">Reprendre où j'en étais</button></div>`;
   else h+=`<div class="nav"><button class="btn pri" id="suivant">Commencer</button></div>`;
