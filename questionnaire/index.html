@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vous et votre téléphone</title>
+<style>
+:root{--creme:#FBF6EC;--orange:#B4501A;--orange-clair:#FCEBDD;--vert:#2F7D5B;--vert-clair:#E3F1EA;--texte:#2A2420;--gris:#5B5148;--trait:#D9CDB8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--texte)}
+body{font:22px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+main{max-width:800px;margin:0 auto;padding:28px 24px 0}
+.bar{height:8px;background:#EADFCB;border-radius:4px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--vert);width:0;transition:width .3s}
+.part{font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);margin:0 0 10px}
+h1{font-size:34px;line-height:1.2;margin:0 0 14px}
+h2{font-size:28px;line-height:1.3;margin:0 0 12px}
+.lead{margin:0 0 14px;color:var(--gris);font-size:20px}
+.hint{font-size:19px;color:var(--gris);margin:0 0 12px}
+.card{background:#fff;border:2px solid var(--trait);border-radius:18px;padding:22px 24px;margin:0 0 18px}
+.sub{margin:0 0 26px}
+.sub>.lab{font-weight:700;font-size:22px;margin:0 0 6px}
+.opt{display:flex;align-items:center;gap:16px;min-height:64px;padding:12px 18px;border:2px solid var(--trait);border-radius:14px;background:#fff;margin:10px 0;cursor:pointer}
+.opt.on{border-color:var(--orange);background:var(--orange-clair)}
+.opt input{width:28px;height:28px;accent-color:var(--orange);flex:none;margin:0}
+.opt.dis{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;font:inherit;padding:14px 16px;border:2px solid var(--trait);border-radius:14px;background:#fff;color:var(--texte)}
+textarea{min-height:150px;resize:vertical}
+input[type=text]:focus,textarea:focus{outline:3px solid #E9B48E;border-color:var(--orange)}
+.autre{margin:-2px 0 10px 0}
+.nav{position:sticky;bottom:0;background:var(--creme);padding:16px 0 22px;display:flex;gap:14px;border-top:2px solid #EADFCB;margin-top:10px}
+.btn{font-family:inherit;font-weight:700;font-size:22px;line-height:1;min-height:64px;padding:0 34px;border-radius:14px;border:2px solid var(--orange);cursor:pointer}
+.btn.pri{background:var(--orange);color:#fff;flex:1}
+.btn.sec{background:#fff;color:var(--orange)}
+.btn.ghost{background:#fff;color:var(--gris);border-color:var(--trait);font-weight:600}
+.btn:focus-visible{outline:4px solid #E9B48E}
+.btn[disabled]{opacity:.4;cursor:default}
+table.grid{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--trait);border-radius:14px;overflow:hidden}
+.grid th,.grid td{padding:10px 12px;border-bottom:1px solid #EADFCB;text-align:center;font-size:19px}
+.grid th:first-child,.grid td:first-child{text-align:left;font-size:21px;width:34%}
+.grid thead th{background:#F5EBDA;font-size:18px;vertical-align:bottom}
+.grid td label{display:flex;justify-content:center;align-items:center;min-height:54px;cursor:pointer}
+.grid input{width:28px;height:28px;accent-color:var(--orange)}
+.grid .ct{display:none}
+.grid td.on{background:var(--orange-clair)}
+.ok{width:74px;height:74px;border-radius:50%;background:var(--vert);color:#fff;font-size:46px;display:grid;place-items:center;margin:8px 0 18px}
+.note{background:var(--vert-clair);border-left:8px solid var(--vert);padding:14px 18px;border-radius:10px;font-size:20px;margin:16px 0}
+.essai{background:#FFF3C9;border-left:8px solid #C79A00;padding:14px 18px;border-radius:10px;font-size:19px;margin:16px 0}
+.small{font-size:18px;color:var(--gris)}
+.pile{display:flex;flex-direction:column;gap:14px;margin:18px 0}
+.pile .btn{flex:none;width:100%}
+.nom{font-size:30px;font-weight:700;color:var(--orange);margin:0 0 12px}
+@media (max-width:700px){
+ body{font-size:20px} main{padding:20px 16px 0} h1{font-size:28px} h2{font-size:24px}
+ .btn{padding:0 20px;font-size:20px}
+ .grid thead{display:none}
+ .grid,.grid tbody,.grid tr,.grid td{display:block;width:100%}
+ .grid tr{padding:10px 12px;border-bottom:1px solid #EADFCB}
+ .grid td:first-child{width:100%;font-weight:700;padding:4px 0}
+ .grid td{border:0;padding:2px 0;text-align:left}
+ .grid td label{justify-content:flex-start;gap:12px;min-height:50px}
+ .grid .ct{display:inline}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* ===== Réglages ===== */
+const VERSION = "v3-2026-12-15";
+/* Formulaire Google caché : à remplir quand il est créé (voir REPRISE). Vide = « mode essai » : rien n'est envoyé. */
+const FORMULAIRE = "https://docs.google.com/forms/d/e/1FAIpQLSeBXwkzEdd0jESBO3JsgazGim8KeXGezyeD3oi4lTl4IIjRzQ/formResponse";
+const CHAMP = "entry.1521068181";   // code de la case « Résultats » (vérifié par un vrai envoi de test le 15/12)
+const CLE_COURANT = "questionnaire_v3_courant";
+const CLE_REPONSES = "questionnaire_v3_reponses";
+
+const NOMS = ["Sur le bout des doigts","Dédé dans ma poche","Allô Dédé","Le Déclic","Demande à Dédé","Le Guide"];
+const PARTS = {P0:"Pour commencer",A:"Vous",B:"Votre téléphone aujourd'hui",C:"Ce que le téléphone représente pour vous",D:"Apprendre",D2:"La méthode dans son ensemble",E:"Un nom pour la méthode",F:"Pour le proche qui aide",G:"Pour finir"};
+const PH = [`« Je me sers du téléphone pour appeler et répondre. Cela me suffit. »`,`« Je voudrais savoir faire quelques autres choses précises (messages, photos, vidéo…). »`,`« Je voudrais apprendre à m'en servir pour beaucoup de choses. »`,`« Je ne me sers presque pas du téléphone, et cela me va. »`];
+const sen = a => a.q1==="moi", pro = a => a.q1==="proche";
+const noSmart = a => ["Un téléphone à touches","Je n'ai pas de téléphone"].includes(a.q8);
+const smart = a => sen(a) && !noSmart(a);
+const fam14 = a => sen(a) && [PH[0],PH[3]].includes(a.q22);
+const veut = a => sen(a) && ([PH[1],PH[2]].includes(a.q22) || (fam14(a) && a.q24==="Oui"));
+const noPapier = a => a.q39==="Pas nécessaire, l'écran suffit";
+
+/* ===== Questions ===== */
+const Q = [];
+const q = o => { Q.push(o); return o; };
+const OUINON3 = ["Oui","Non","Je ne sais pas"];
+const INTERET = ["Beaucoup","Plutôt","Peu","Pas du tout","Je ne sais pas"];
+
+q({id:"q1",p:"P0",kind:"single",t:`Vous répondez…`,hint:" ",o:[`Pour moi-même : j'ai un téléphone, et c'est de lui qu'on parle`,`Comme proche : j'aide une personne (parent, grand-parent, ami…) avec son téléphone`],
+   val:["moi","proche"]});
+q({id:"q2",p:"A",kind:"single",t:`Vous êtes…`,o:["Une femme","Un homme","Je préfère ne pas répondre"]});
+q({id:"q3",p:"A",show:sen,kind:"single",t:`Votre âge`,o:["Moins de 70 ans","70 à 74 ans","75 à 79 ans","80 à 84 ans","85 ans et plus"]});
+q({id:"q4",p:"A",show:sen,kind:"single",t:`Vous vivez…`,o:["Seul(e)","En couple",`Autrement (chez un proche, en résidence…)`]});
+q({id:"q5",p:"A",show:sen,kind:"subs",t:`Où habitez-vous ?`,subs:[
+  {k:"lieu",kind:"single",o:["Dans une grande ville","Dans une ville moyenne","Dans une petite ville ou un village","À la campagne, loin des commerces"]},
+  {k:"dept",kind:"text",l:`Département (facultatif)`,ph:"Par exemple : 35"}]});
+q({id:"q6",p:"A",show:sen,kind:"subs",t:`Internet chez vous`,subs:[
+  {k:"wifi",kind:"single",l:`Chez vous, votre téléphone peut-il aller sur internet par le Wi-Fi (la « box » de la maison) ?`,o:OUINON3},
+  {k:"dehors",kind:"single",l:`En dehors de chez vous, votre téléphone peut-il aller sur internet ?`,o:OUINON3}]});
+q({id:"q7",p:"A",show:sen,kind:"single",t:`Avez-vous une adresse e-mail ?`,o:["Oui, et je m'en sers","Oui, mais je m'en sers très peu","Non","Je ne sais pas"]});
+q({id:"q8",p:"A",show:sen,kind:"single",t:`Quel téléphone avez-vous ?`,o:[`Un iPhone (de la marque Apple)`,`Un autre téléphone à écran tactile (Samsung, Xiaomi, Google…)`,"Un téléphone à touches","Je ne sais pas",`Je n'ai pas de téléphone`]});
+q({id:"q9",p:"A",show:smart,kind:"single",t:`Depuis quand avez-vous ce téléphone à écran ?`,o:[`Moins d'un an`,"1 à 3 ans","Plus de 3 ans"]});
+q({id:"q10",p:"A",show:smart,kind:"single",t:`Qui l'a choisi et réglé ?`,o:["Moi","Un proche","Le vendeur"]});
+q({id:"q11",p:"A",show:smart,kind:"single",t:`Avez-vous utilisé un ordinateur dans votre vie ?`,o:["Jamais","Un peu, à la maison","Régulièrement, au travail","Encore aujourd'hui"]});
+
+q({id:"q12",p:"B",show:smart,kind:"grid",t:`Pour chacune de ces choses, dites où vous en êtes.`,hint:"Une réponse par ligne.",
+  cols:["Je le fais seul(e)","Je le fais avec de l'aide","Je ne le fais pas, mais j'aimerais","Je ne le fais pas, et ça ne m'intéresse pas"],
+  rows:["Appeler quelqu'un","Répondre quand on m'appelle","Écrire un message","Lire un message qu'on m'envoie","Voir et envoyer des photos","Prendre une photo","Voir mes proches en vidéo","Chercher quelque chose sur internet","Ouvrir un lien qu'on m'envoie dans un message","Installer une application","Prendre un rendez-vous (médecin, démarche…)","Regarder mon compte en banque, payer","Trouver mon chemin (plan)","Écouter la radio, de la musique, regarder des vidéos"]});
+q({id:"q13",p:"B",show:smart,kind:"single",t:`À quelle fréquence demandez-vous de l'aide pour votre téléphone ?`,o:["Presque jamais","Quelques fois par mois","Chaque semaine","Presque tous les jours"]});
+q({id:"q14",p:"B",show:smart,kind:"single",t:`Quand vous êtes bloqué(e), que faites-vous le plus souvent ?`,o:["Je demande à un proche",`J'essaie seul(e), en touchant au hasard`,`J'attends, ou je laisse tomber`,`J'appelle ou je vais voir le vendeur / un service d'aide`,"Autre :"]});
+q({id:"q15",p:"B",show:smart,kind:"multi",t:`Avec votre téléphone, avez-vous du mal à…`,o:["Lire les petits textes","Bien voir les dessins","Entendre","Toucher le bon endroit avec le doigt","Tenir le téléphone dans la main","Rien de tout cela"],excl:"Rien de tout cela"});
+q({id:"q16",p:"B",show:smart,kind:"grid",t:`Ces petits dessins, que veulent-ils dire pour vous ?`,cols:["Je sais","Je devine","Je ne sais pas"],rows:["←  La flèche","🔍  La loupe","✕  La croix","⋮  Les trois points"]});
+q({id:"q17",p:"B",show:smart,kind:"single",t:`Quand vous ne savez pas où aller sur un écran, vous…`,o:["Essayez au hasard","Cherchez une logique (en haut, en bas, une flèche)","Arrêtez et demandez à quelqu'un"]});
+q({id:"q18",p:"B",show:smart,kind:"text",t:`Racontez la dernière fois où vous avez été bloqué(e).`,lead:`Que vouliez-vous faire ? Qu'est-ce qui s'est passé ? Écrivez avec vos mots : un proche peut écrire pour vous.`});
+q({id:"q19",p:"B",show:smart,kind:"grid",t:`Quand vous utilisez votre téléphone, vous arrive-t-il d'avoir peur…`,cols:["Jamais","Parfois","Souvent"],rows:["De casser quelque chose","De vous tromper","De supprimer quelque chose par erreur","De vous faire arnaquer"]});
+q({id:"q20",p:"B",show:smart,kind:"single",t:`Avez-vous déjà reçu un message ou un appel qui vous a semblé suspect (une arnaque) ?`,lead:`Beaucoup de personnes en reçoivent : ce n'est la faute de personne.`,o:["Non, jamais","Oui, je n'ai pas répondu","Oui, j'ai demandé conseil à un proche","Oui, et j'ai répondu ou touché le lien","Je ne sais pas"]});
+
+q({id:"q21",p:"C",show:sen,kind:"single",shuffle:true,t:`Pour vous, un téléphone, c'est avant tout…`,o:["Un moyen d'être joignable, par sécurité","Un moyen de rester en lien avec ma famille et mes amis","Un outil pour le quotidien (rendez-vous, démarches, informations, banque)","Un loisir (photos, jeux, actualités, vidéos)","Un objet qu'on m'a donné et dont je me sers très peu","Autre :"]});
+q({id:"q21b",p:"C",show:sen,kind:"text",t:`Avec vos mots, à quoi vous sert-il, ou à quoi pourrait-il vous servir ?`});
+q({id:"q22",p:"C",show:sen,kind:"single",t:`Quelle phrase vous ressemble le plus ?`,o:PH});
+q({id:"q23",p:"C",show:fam14,kind:"multi",t:`Qu'est-ce qui fait que vous n'avez pas envie d'en faire plus ?`,o:["Ce que je fais déjà me suffit","Je n'en ai pas besoin","Cela ne m'intéresse pas","Internet me fait peur (arnaques, mes données)","J'ai peur de casser quelque chose ou de me tromper","Je trouve cela trop compliqué","Je ne me sens pas capable d'apprendre","Quelqu'un le fait à ma place quand il faut","C'est trop cher (forfait, appareil)","Mes yeux ou mes doigts ne suivent pas (écran trop petit, touches trop proches)","Autre :"]});
+q({id:"q24",p:"C",show:fam14,kind:"single",t:`Y aurait-il quelque chose qui vous donnerait envie d'en faire un peu plus avec votre téléphone ?`,hint:" ",o:["Oui","Non"]});
+q({id:"q25",p:"C",show:veut,kind:"text",t:`Qu'aimeriez-vous savoir faire avec votre téléphone, et que vous ne savez pas encore faire ?`});
+q({id:"q26",p:"C",show:veut,kind:"multi",t:`Pourquoi avez-vous envie d'en faire plus ?`,o:["Rester en lien avec ma famille et mes amis","Voir mes petits-enfants en vidéo","Voir et envoyer des photos","Ne plus avoir à demander aux autres","Faire mes démarches moi-même","Me sentir plus en sécurité","Ne pas me sentir dépassé(e)","Par curiosité, pour le plaisir","Autre :"]});
+
+const FORMES = ["Un proche, à côté de moi","Un atelier en groupe, avec un animateur","Un cours particulier, avec un professeur","Un assistant sur le téléphone, chez moi, qui m'explique pas à pas","Des vidéos","Un livret papier","Autre :"];
+q({id:"q27",p:"D",show:sen,kind:"multi",t:`Avez-vous déjà essayé d'apprendre à vous servir de votre téléphone ?`,o:["Un proche m'a montré","J'ai suivi un atelier ou un cours en groupe","J'ai pris un cours particulier","J'ai regardé des vidéos ou cherché sur internet","J'ai lu une notice ou un livret","J'ai appris seul(e), en essayant","Non, jamais essayé"],excl:"Non, jamais essayé"});
+q({id:"q28",p:"D",show:a=>sen(a)&&!(a.q27||[]).includes("Non, jamais essayé"),kind:"text",t:`Comment cela s'est-il passé ?`,lead:`En quelques mots.`});
+q({id:"q29",p:"D",show:sen,kind:"subs",t:`Parmi ces façons d'apprendre, laquelle vous aiderait le plus ?`,subs:[
+  {k:"plus_utile",kind:"single",l:`La plus utile`,o:FORMES},
+  {k:"second",kind:"single",l:`En second, si vous voulez`,o:FORMES,ex:"plus_utile"}]});
+q({id:"q30",p:"D",show:sen,kind:"single",t:`Seriez-vous prêt(e) à aller dans un atelier, avec d'autres personnes ?`,o:["Oui, volontiers","Oui, si c'est près de chez moi","Plutôt non","Non"]});
+q({id:"q31",p:"D",show:a=>sen(a)&&a.q30!=="Oui, volontiers",kind:"multi",t:`Qu'est-ce qui vous gênerait dans un atelier ?`,o:["Le déplacement","Les horaires","Le prix","Me tromper devant les autres","Aller moins vite que le groupe","Je n'aime pas les groupes","Rien","Autre :"],excl:"Rien"});
+q({id:"q32",p:"D",show:sen,kind:"single",t:`Imaginez un assistant dans l'application : un programme (ce n'est pas une vraie personne) qui vous explique pas à pas, chez vous, sur votre téléphone, et qui répond à vos questions. Cela vous intéresse :`,o:INTERET});
+q({id:"q33",p:"D",show:sen,kind:"multi",t:`Qu'attendriez-vous de cet assistant ?`,o:["Qu'il m'explique pas à pas","Qu'il me montre où toucher","Qu'il réponde quand je suis bloqué(e)","Qu'il me rassure","Qu'il me prévienne des arnaques","Rien, je n'en attends rien"],excl:"Rien, je n'en attends rien"});
+q({id:"q34",p:"D",show:sen,kind:"multi",t:`Qu'est-ce qui vous inquiéterait ?`,o:["Je préfère une vraie personne","Je ne serais pas sûr(e) que ses réponses soient justes","Il ne comprendrait pas ce que je dis ou j'écris","Mes questions seraient gardées par quelqu'un","Rien ne m'inquiète"],excl:"Rien ne m'inquiète"});
+q({id:"q35",p:"D",show:sen,kind:"single",t:`Pour lui poser une question, vous préféreriez…`,o:["Parler","Écrire","Choisir une phrase déjà écrite","Peu importe"]});
+q({id:"q36",p:"D",show:sen,kind:"single",t:`Combien de temps voudriez-vous y consacrer à chaque fois ?`,o:["5 minutes","10 à 15 minutes","30 minutes","Cela dépend"]});
+q({id:"q37",p:"D",show:sen,kind:"single",t:`À quel rythme ?`,o:["Chaque jour","Quelques fois par semaine","Une fois par semaine","Quand j'en ai envie"]});
+q({id:"q38",p:"D",show:sen,kind:"single",t:`En tout, combien de temps accepteriez-vous d'y passer ?`,o:["Quelques jours, pour l'essentiel","Un mois environ","Plusieurs mois","À mon rythme, sans limite"]});
+q({id:"q39",p:"D",show:sen,kind:"single",t:`Un support papier (livret, fiches…), pour vous, est-ce…`,o:["Indispensable","Utile, mais pas indispensable","Pas nécessaire, l'écran suffit","Je ne sais pas"]});
+q({id:"q40",p:"D",show:a=>sen(a)&&!noPapier(a),kind:"multi",max:2,t:`Sous quelle forme vous aiderait-il le mieux ?`,hint:"Deux réponses au plus.",o:["Un petit carnet que je garde dans mon sac","Des fiches à poser près du téléphone","Un grand livret en gros caractères","Des pages que mon proche imprime pour moi","Une seule feuille qui résume les gestes","Autre :"]});
+q({id:"q41",p:"D",show:a=>sen(a)&&!noPapier(a),kind:"multi",t:`À quoi vous servirait-il ?`,o:["Revoir une leçon","Me rassurer quand je suis bloqué(e)","Le lire avant de toucher le téléphone","Le montrer à un proche","Autre :"]});
+q({id:"q42",p:"D2",show:sen,kind:"single",t:`Imaginez une méthode sur votre téléphone : des leçons de quelques minutes, qui vous expliquent, à votre rythme, comment comprendre les écrans et les petits dessins, pour vous servir seul(e) de votre téléphone. Cela vous intéresserait :`,o:INTERET});
+q({id:"q43",p:"D2",show:sen,kind:"multi",t:`Qu'est-ce qui pourrait vous retenir de l'essayer ?`,o:["Je n'en ai pas besoin","J'ai peur que ce soit encore compliqué","Je préfère une vraie personne","Le prix","Mes données personnelles","Je n'ai pas envie d'apprendre","Rien","Autre :"],excl:"Rien"});
+q({id:"q44",p:"D2",show:sen,kind:"single",t:`Si cette méthode existait, comment l'obtiendriez-vous le plus probablement ?`,o:["Je la chercherais moi-même","Un proche me la proposerait","Un proche me l'offrirait","Un organisme (mairie, mutuelle, caisse de retraite) me la proposerait","Je ne sais pas"]});
+q({id:"q45",p:"D2",show:sen,kind:"single",t:`Seriez-vous prêt(e) à payer vous-même pour l'avoir ?`,o:["Non, je ne paierais pas","Oui, une petite somme","Oui, si je suis sûr(e) que cela marche","Je ne sais pas"]});
+
+q({id:"e0",p:"E",kind:"info",t:`Un nom pour la méthode`,lead:`Nous cherchons un nom. Voici six noms possibles. Il n'y a pas de bonne réponse : ce qui compte, c'est ce que chacun vous fait penser.`});
+for(let i=0;i<6;i++) q({id:"q46_"+i,p:"E",kind:"nom",i});
+q({id:"q47",p:"E",kind:"subs",t:`Quel est votre nom préféré ?`,subs:[{k:"nom",kind:"single",l:" ",noms:true},{k:"pourquoi",kind:"text",l:`Pourquoi ?`}]});
+q({id:"q48",p:"E",kind:"subs",t:`Quel est celui qui vous plaît le moins ?`,subs:[{k:"nom",kind:"single",l:" ",noms:true},{k:"gene",kind:"text",l:`Qu'est-ce qui vous gêne ?`}]});
+q({id:"q49",p:"E",kind:"multi",t:`Donner un prénom à l'application (comme « Dédé »), cela vous paraît…`,o:["Rassurant","Amusant","Plus proche, comme un ami","Enfantin","Pas sérieux","Cela m'est égal","Cela me dérange"]});
+q({id:"q50",p:"E",kind:"single",t:`Si l'application avait un prénom, vous préféreriez…`,o:["Un prénom d'homme","Un prénom de femme","Peu importe","Pas de prénom"]});
+
+q({id:"q51",p:"F",show:pro,kind:"single",t:`Votre lien avec la personne :`,lead:`Ces questions s'adressent à l'enfant, au petit-enfant ou à l'ami qui aide.`,o:["Enfant","Petit-enfant","Conjoint(e)","Ami(e), voisin(e)","Autre"]});
+q({id:"q52",p:"F",show:pro,kind:"single",t:`Votre âge :`,o:["Moins de 35 ans","35 à 44 ans","45 à 54 ans","55 à 64 ans","65 ans et plus"]});
+q({id:"q53",p:"F",show:pro,kind:"single",t:`Où habite votre proche par rapport à vous ?`,o:["Avec moi","À moins de 30 minutes","Plus loin, dans la même région","Très loin (autre région, autre pays)"]});
+q({id:"q54",p:"F",show:pro,kind:"subs",t:`Son téléphone, et internet chez lui`,subs:[
+  {k:"telephone",kind:"single",l:`Son téléphone est :`,o:["Un iPhone","Un autre téléphone à écran tactile","Un téléphone à touches","Je ne sais pas"]},
+  {k:"wifi",kind:"single",l:`A-t-il le Wi-Fi à la maison ?`,o:OUINON3},
+  {k:"email",kind:"single",l:`A-t-il une adresse e-mail dont il se sert ?`,o:["Oui","Oui, mais très peu","Non","Je ne sais pas"]}]});
+q({id:"q55",p:"F",show:pro,kind:"single",t:`Combien de fois par semaine vous sollicite-t-elle pour un souci de téléphone ?`,o:["Jamais","1 ou 2 fois","3 à 5 fois","Presque tous les jours"]});
+q({id:"q56",p:"F",show:pro,kind:"text",t:`Quelle question vous pose-t-elle le plus souvent ?`});
+q({id:"q57",p:"F",show:pro,kind:"single",t:`Ces demandes d'aide, pour vous, c'est…`,o:["Pas un souci","Cela va","Parfois fatigant","Pesant"]});
+q({id:"q58",p:"F",show:pro,kind:"multi",t:`Votre proche a-t-il du mal à…`,o:["Lire les petits textes","Bien voir les dessins","Entendre","Toucher le bon endroit avec le doigt","Tenir le téléphone","Rien de tout cela","Je ne sais pas"],excl:["Rien de tout cela","Je ne sais pas"]});
+q({id:"q59",p:"F",show:pro,kind:"grid",t:`Selon vous, votre proche a-t-il peur…`,cols:["Jamais","Parfois","Souvent","Je ne sais pas"],rows:["De casser quelque chose","De se tromper","De se faire arnaquer"]});
+q({id:"q60",p:"F",show:pro,kind:"single",t:`Votre proche a-t-il déjà reçu un message ou un appel suspect (une arnaque) ?`,o:["Non, à ma connaissance","Oui, sans se laisser prendre","Oui, et il a répondu ou touché le lien","Je ne sais pas"]});
+q({id:"q61",p:"F",show:pro,kind:"multi",t:`Qu'avez-vous déjà essayé pour l'aider ?`,o:["Un téléphone simplifié","Un mode simplifié sur son téléphone","Une application","Un atelier ou un cours","Des vidéos ou des notices","Rien, je l'aide moi-même","Autre :"]});
+q({id:"q62",p:"F",show:pro,kind:"subs",t:`Selon vous, votre proche aurait-il envie d'apprendre à se servir seul(e) de son téléphone ?`,subs:[{k:"envie",kind:"single",l:" ",o:["Oui, beaucoup","Un peu","Non","Je ne sais pas"]},{k:"pourquoi",kind:"text",l:`Pourquoi ?`}]});
+q({id:"q63",p:"F",show:pro,kind:"single",t:`Quelle façon d'apprendre lui conviendrait le mieux ?`,o:["Moi, à côté d'elle","Un atelier en groupe","Un cours particulier","Un assistant sur son téléphone","Des vidéos","Un livret papier","Autre :"]});
+q({id:"q64",p:"F",show:pro,kind:"single",t:`Un support papier pour elle, c'est…`,o:["Indispensable","Utile, pas indispensable","Pas nécessaire","Je ne sais pas"]});
+q({id:"q65",p:"F",show:pro,kind:"single",t:`Imaginez une méthode sur le téléphone de votre proche : des leçons de quelques minutes, qui lui expliquent, à son rythme, comment comprendre les écrans et les petits dessins, pour se servir seul(e) de son téléphone. Cela vous intéresserait, pour votre proche :`,o:INTERET});
+q({id:"q66",p:"F",show:pro,kind:"single",t:`Paieriez-vous pour qu'elle devienne autonome avec son téléphone ?`,o:["Non","Oui, en une fois","Oui, par abonnement mensuel","Je ne sais pas"]});
+q({id:"q67",p:"F",show:a=>pro(a)&&a.q66!=="Non",kind:"subs",t:`Quel montant vous paraîtrait raisonnable ?`,subs:[
+  {k:"une_fois",kind:"single",l:`En une fois`,o:["Moins de 20 €","20 à 40 €","40 à 60 €","60 à 100 €","Plus de 100 €"],show:a=>a.q66!=="Oui, par abonnement mensuel"},
+  {k:"par_mois",kind:"single",l:`Par mois`,o:["Moins de 3 €","3 à 5 €","5 à 8 €","8 à 10 €","Plus de 10 €"],show:a=>a.q66!=="Oui, en une fois"}]});
+q({id:"q68",p:"F",show:pro,kind:"multi",t:`Qu'est-ce qui vous ferait hésiter ?`,o:["Le prix","Je ne suis pas sûr(e) que cela marche pour mon proche","Mon proche refuserait","Mes données ou les siennes","Il existe du gratuit","Je préfère l'aider moi-même","Autre :"]});
+q({id:"q69",p:"F",show:pro,kind:"text",t:`Qu'est-ce qui vous convaincrait ?`});
+
+q({id:"q70",p:"G",kind:"multi",t:`Si vous cherchiez de l'aide pour le téléphone (pour vous ou pour un proche), vers qui iriez-vous ?`,o:["Ma famille","Des amis, des voisins","Le vendeur du téléphone, une boutique","La mairie, une association, une médiathèque","Internet","Un professionnel payé (cours, dépannage)","Personne","Autre :"],excl:"Personne"});
+q({id:"q71",p:"G",kind:"multi",t:`Comment aimeriez-vous entendre parler d'un service comme celui-ci ?`,o:["Par ma famille","Par un ami","Par mon médecin ou ma pharmacie","Par ma mairie ou une association","Par ma mutuelle ou ma caisse de retraite","Par un journal, la radio ou la télévision","Dans un magasin de téléphone","Sur internet, les réseaux sociaux","Autre :"]});
+q({id:"q72",p:"G",kind:"single",t:`Qui a rempli ce questionnaire ?`,o:["La personne seule","La personne, avec l'aide d'un proche","Un proche, à sa place","Avec la personne qui mène l'enquête"]});
+q({id:"q73",p:"G",kind:"subs",t:`Accepteriez-vous de tester la méthode quelques semaines, avant sa sortie ?`,lead:`Facultatif.`,subs:[
+  {k:"accord",kind:"single",l:" ",o:["Oui","Non"]},
+  {k:"contact",kind:"text",l:`Un moyen de vous joindre`,show:(a)=>((a.q73||{}).accord==="Oui"),note:`Vos coordonnées ne servent qu'à vous proposer de tester la méthode.`}]});
+
+/* ===== Outils ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+const fresh = () => ({a:{},qt:{},hist:[],cur:"intro",names:shuffle(NOMS.map((_,i)=>i)),shuf:{},t0:null,fin:false});
+let S;
+try{ S = JSON.parse(localStorage.getItem(CLE_COURANT)||"null"); }catch(e){ S=null; }
+if(S && S.maj && Date.now()-S.maj > 3*3600*1000) S = null;   // un questionnaire laissé plus de 3 h n'est pas proposé à la personne suivante
+let STOCK_OK = true; try{ localStorage.setItem("_t","1"); localStorage.removeItem("_t"); }catch(e){ STOCK_OK=false; }
+let reprise = !!(S && S.cur!=="intro" && !S.fin);
+let MENU = null;   // écran « Arrêter / Recommencer » (pas gardé en mémoire)
+if(!S || S.fin) S = fresh();
+let tq = Date.now();
+const save = () => { S.maj=Date.now(); try{ localStorage.setItem(CLE_COURANT, JSON.stringify(S)); }catch(e){} };
+const key = qq => qq.kind==="nom" ? "q46|"+NOMS[S.names[qq.i]] : qq.id;
+const byId = id => Q.find(x=>x.id===id);
+const ORDRE_SENIOR=["P0","A","B","C","D","D2","E","G"], ORDRE_PROCHE=["P0","A","F","E","G"];
+function flow(){
+  const order = S.a.q1==="proche" ? ORDRE_PROCHE : ORDRE_SENIOR;
+  const out=[];
+  for(const p of order) for(const qq of Q) if(qq.p===p && (qq.show?qq.show(S.a):true)) out.push(qq);
+  return out;
+}
+function purge(){
+  const vis=new Set(flow().map(x=>x.id));
+  for(const qq of Q){
+    if(qq.kind==="info") continue;
+    const k=key(qq);
+    if(!vis.has(qq.id)){ delete S.a[k]; delete S.a[k+"__autre"]; delete S.qt[k]; continue; }
+    if(qq.kind==="subs" && S.a[k]){ for(const sb of qq.subs){ if(sb.show && !sb.show(S.a)){ delete S.a[k][sb.k]; delete S.a[k][sb.k+"__autre"]; } } }
+  }
+}
+function optsOf(qq){
+  if(!qq.shuffle) return qq.o;
+  if(!S.shuf[qq.id]){ const base=qq.o.map((_,i)=>i); const autre=base.filter(i=>/^Autre/.test(qq.o[i])); const reste=shuffle(base.filter(i=>!autre.includes(i))); S.shuf[qq.id]=[...reste,...autre]; }
+  return S.shuf[qq.id].map(i=>qq.o[i]);
+}
+const isAutre = o => /^Autre/.test(o);
+
+/* ===== Affichage ===== */
+function render(){
+  const app=$("#app"); tq=Date.now();
+  if(location.hash==="#export"){ return renderExport(app); }
+  if(MENU) return renderMenu(app);
+  if(S.cur==="intro") return renderIntro(app);
+  if(S.cur==="fin") return renderFin(app);
+  const qq = byId(S.cur) || Q.find(x=>x.id===S.cur);
+  const f = flow(); const pos = f.findIndex(x=>x.id===qq.id);
+  const pct = Math.round(100*(pos)/Math.max(1,f.length));
+  const partKey = qq.p;
+  let h = `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="part">${esc(PARTS[partKey])}</p>`;
+  if(qq.kind==="nom"){
+    const nom = NOMS[S.names[qq.i]];
+    h += `<p class="hint">Nom ${qq.i+1} sur 6</p><p class="nom">« ${esc(nom)} »</p>`;
+    h += subsHTML(qq, [
+      {k:"plait",kind:"single",l:`Ce nom me plaît`,o:["Beaucoup","Un peu","Bof","Pas du tout"]},
+      {k:"retenir",kind:"single",l:`Facile à retenir`,o:["Oui","Moyennement","Non"]},
+      {k:"penser",kind:"multi",l:`Il me fait penser à…`,o:["Un téléphone","Une aide","Quelqu'un de proche, un ami","Quelque chose de drôle","Quelque chose de rassurant","Des progrès, apprendre","Une méthode sérieuse","Quelque chose pour les enfants, pas sérieux","Rien de précis","Autre :"],excl:"Rien de précis"}
+    ]);
+  } else if(qq.kind==="info"){
+    h += `<h1>${esc(qq.t)}</h1><p class="lead">${esc(qq.lead)}</p>`;
+    if(qq.id==="e0") h += `<div class="card">`+S.names.map(i=>`<p class="nom" style="margin:8px 0">« ${esc(NOMS[i])} »</p>`).join("")+`</div><p class="hint">Ces noms vont maintenant vous être présentés un par un.</p>`;
+  } else {
+    h += `<h2>${esc(qq.t)}</h2>`;
+    if(qq.lead) h += `<p class="lead">${esc(qq.lead)}</p>`;
+    if(qq.kind==="single") h += `<p class="hint">${esc(qq.hint||"Une seule réponse.")}</p>`+optsHTML(qq,key(qq),optsOf(qq),"radio",S.a[key(qq)]);
+    else if(qq.kind==="multi") h += `<p class="hint">${esc(qq.hint||"Plusieurs réponses possibles.")}</p>`+optsHTML(qq,key(qq),optsOf(qq),"checkbox",S.a[key(qq)]||[]);
+    else if(qq.kind==="text") h += `<textarea id="t_${qq.id}" aria-label="${esc(qq.t)}">${esc(S.a[qq.id]||"")}</textarea>`;
+    else if(qq.kind==="grid") h += gridHTML(qq);
+    else if(qq.kind==="subs") h += subsHTML(qq, qq.subs);
+  }
+  const premier = S.hist.length===0;
+  const dernier = f.findIndex(x=>x.id===qq.id)===f.length-1;
+  h += `<div style="margin:4px 0 12px"><button class="btn ghost" id="arreter" style="min-height:56px;font-size:20px">Arrêter ou recommencer</button></div>`;
+  h += `<div class="nav">${premier?"":`<button class="btn sec" id="retour">Retour</button>`}<button class="btn pri" id="suivant">${dernier?"Terminer":"Suivant"}</button></div>`;
+  app.innerHTML = h;
+  bind(qq);
+  window.scrollTo(0,0);
+}
+function optsHTML(qq,name,opts,type,cur){
+  const sel = type==="radio" ? [cur] : (cur||[]);
+  let h="";
+  opts.forEach((o,i)=>{
+    const on = sel.includes(o);
+    h += `<label class="opt${on?" on":""}"><input type="${type}" name="${esc(name)}" value="${esc(o)}" ${on?"checked":""}><span>${esc(o)}</span></label>`;
+    if(isAutre(o)) h += `<div class="autre" ${on?"":"hidden"}><input type="text" data-autre="${esc(name)}" value="${esc(S.a[name+"__autre"]||"")}" aria-label="Précisez"></div>`;
+  });
+  return h;
+}
+function gridHTML(qq){
+  const cur = S.a[qq.id]||{};
+  let h = `<p class="hint">${esc(qq.hint||"Une réponse par ligne.")}</p><table class="grid"><thead><tr><th></th>${qq.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  qq.rows.forEach((r,ri)=>{
+    h += `<tr><td>${esc(r)}</td>`+qq.cols.map(c=>`<td class="${cur[r]===c?"on":""}"><label><input type="radio" name="g${ri}" value="${esc(c)}" data-row="${esc(r)}" ${cur[r]===c?"checked":""}><span class="ct">${esc(c)}</span></label></td>`).join("")+`</tr>`;
+  });
+  return h+`</tbody></table>`;
+}
+function subsHTML(qq,subs){
+  const base = qq.kind==="nom" ? key(qq) : qq.id;
+  const cur = S.a[base]||{};
+  return subs.map(s=>{
+    if(s.show && !s.show(S.a)) return "";
+    let h = `<div class="sub" data-sub="${s.k}">`;
+    if(s.l && s.l.trim()) h += `<p class="lab">${esc(s.l)}</p>`;
+    if(s.kind==="text") h += `<input type="text" data-subtext="${s.k}" value="${esc(cur[s.k]||"")}" placeholder="${esc(s.ph||"")}" aria-label="${esc(s.l||qq.t)}">`+(s.note?`<p class="small">${esc(s.note)}</p>`:"");
+    else {
+      let opts = s.noms ? S.names.map(i=>NOMS[i]) : s.o;
+      if(s.ex && cur[s.ex]) opts = opts.filter(o=>o!==cur[s.ex]);
+      const type = s.kind==="multi" ? "checkbox":"radio";
+      const sel = type==="radio" ? [cur[s.k]] : (cur[s.k]||[]);
+      h += `<p class="hint">${type==="radio"?"Une seule réponse.":"Plusieurs réponses possibles."}</p>`;
+      opts.forEach(o=>{
+        const on=sel.includes(o);
+        h += `<label class="opt${on?" on":""}"><input type="${type}" name="s_${s.k}" value="${esc(o)}" data-sub="${s.k}" ${on?"checked":""}><span>${esc(o)}</span></label>`;
+        if(isAutre(o)) h += `<div class="autre" ${on?"":"hidden"}><input type="text" data-subautre="${s.k}" value="${esc(cur[s.k+"__autre"]||"")}" aria-label="Précisez"></div>`;
+      });
+    }
+    return h+`</div>`;
+  }).join("");
+}
+
+/* ===== Interactions ===== */
+function bind(qq){
+  const app=$("#app");
+  $("#suivant").onclick = suivant;
+  const r=$("#retour"); if(r) r.onclick = retour;
+  const ar=$("#arreter"); if(ar) ar.onclick = ()=>{ chrono(); MENU="choix"; render(); };
+  const kk = key(qq);
+  // Texte simple
+  const ta=$("#t_"+qq.id); if(ta) ta.oninput=()=>{ S.a[qq.id]=ta.value; save(); };
+  // Grille
+  app.querySelectorAll(".grid input").forEach(inp=>inp.onchange=()=>{
+    const o=S.a[qq.id]||(S.a[qq.id]={}); o[inp.dataset.row]=inp.value;
+    inp.closest("tr").querySelectorAll("td").forEach(td=>td.classList.remove("on")); inp.closest("td").classList.add("on"); save();
+  });
+  // Single / multi simples (hors sous-questions)
+  if(qq.kind==="single"||qq.kind==="multi"){
+    app.querySelectorAll(".opt input").forEach(inp=>inp.onchange=()=>{
+      if(qq.kind==="single"){
+        S.a[kk]=inp.value;
+        if(qq.val) S.a[kk]=qq.val[qq.o.indexOf(inp.value)];
+      } else {
+        let arr=S.a[kk]||[];
+        if(inp.checked){
+          const ex=[].concat(qq.excl||[]);
+          if(ex.includes(inp.value)) arr=[inp.value]; else arr=arr.filter(x=>!ex.includes(x)).concat(inp.value);
+          if(qq.max && arr.length>qq.max){ arr=arr.slice(1); }
+        } else arr=arr.filter(x=>x!==inp.value);
+        S.a[kk]=arr;
+      }
+      save(); majOptions(app,qq);
+    });
+    app.querySelectorAll("[data-autre]").forEach(t=>t.oninput=()=>{ S.a[kk+"__autre"]=t.value; save(); });
+  }
+  // Sous-questions
+  if(qq.kind==="subs"||qq.kind==="nom"){
+    const subs = qq.kind==="nom" ? null : qq.subs;
+    const base = kk;
+    app.querySelectorAll(".sub input[type=radio],.sub input[type=checkbox]").forEach(inp=>inp.onchange=()=>{
+      const o=S.a[base]||(S.a[base]={}); const k=inp.dataset.sub;
+      if(inp.type==="radio") o[k]=inp.value;
+      else { let arr=o[k]||[]; if(inp.checked){ const ex=(qq.kind==="nom"&&k==="penser")?["Rien de précis"]:[]; arr = ex.includes(inp.value)?[inp.value]:arr.filter(x=>!ex.includes(x)).concat(inp.value); } else arr=arr.filter(x=>x!==inp.value); o[k]=arr; }
+      save();
+      // Les sous-questions dépendantes (affichage conditionnel, exclusion) sont redessinées
+      if(subs && subs.some(s=>s.show||s.ex)) { const y=window.scrollY; const f=document.activeElement && document.activeElement.value; render(); window.scrollTo(0,y); }
+      else majSubs(app);
+    });
+    app.querySelectorAll("[data-subtext]").forEach(t=>t.oninput=()=>{ const o=S.a[base]||(S.a[base]={}); o[t.dataset.subtext]=t.value; save(); });
+    app.querySelectorAll("[data-subautre]").forEach(t=>t.oninput=()=>{ const o=S.a[base]||(S.a[base]={}); o[t.dataset.subautre+"__autre"]=t.value; save(); });
+  }
+}
+function majOptions(app,qq){
+  const kk=key(qq);
+  app.querySelectorAll(".opt").forEach(l=>{
+    const inp=l.querySelector("input"); l.classList.toggle("on",inp.checked);
+    const nx=l.nextElementSibling; if(nx&&nx.classList.contains("autre")) nx.hidden=!inp.checked;
+    if(qq.max){ const full=(S.a[kk]||[]).length>=qq.max; l.classList.toggle("dis",full&&!inp.checked); }
+  });
+}
+function majSubs(app){
+  app.querySelectorAll(".sub .opt").forEach(l=>{
+    const inp=l.querySelector("input"); l.classList.toggle("on",inp.checked);
+    const nx=l.nextElementSibling; if(nx&&nx.classList.contains("autre")) nx.hidden=!inp.checked;
+  });
+}
+function chrono(){ const q0=S.cur; if(q0==="intro"||q0==="fin")return; const qq=byId(q0); if(!qq)return; const k=key(qq); S.qt[k]=(S.qt[k]||0)+(Date.now()-tq); }
+function suivant(){
+  chrono();
+  if(S.cur==="intro"){ S.t0=Date.now(); const f=flow(); S.hist=[]; S.cur=f[0].id; save(); render(); return; }
+  const f=flow(); const i=f.findIndex(x=>x.id===S.cur); const n=f[i+1];
+  S.hist.push(S.cur);
+  if(n){ S.cur=n.id; save(); render(); } else terminer();
+}
+function retour(){ chrono(); S.cur=S.hist.pop()||"intro"; save(); render(); }
+
+/* ===== Arrêter / recommencer ===== */
+function renderMenu(app){
+  const pile=(b)=>`<div class="pile">${b}</div>`;
+  let h="";
+  if(MENU==="choix"){
+    h=`<h1>Que voulez-vous faire ?</h1><p class="lead">Rien n'a été envoyé pour l'instant. Vous pouvez choisir.</p>`+pile(
+      `<button class="btn pri" id="m_continuer">Continuer le questionnaire</button><button class="btn sec" id="m_recommencer">Recommencer depuis le début</button><button class="btn sec" id="m_arreter">Arrêter</button>`);
+  } else if(MENU==="recom"){
+    h=`<h1>Recommencer depuis le début ?</h1><p class="lead">Vos réponses seront effacées. Rien n'est envoyé.</p>`+pile(
+      `<button class="btn pri" id="m_oui_recom">Oui, effacer et recommencer</button><button class="btn sec" id="m_retour">Non, continuer le questionnaire</button>`);
+  } else if(MENU==="arret"){
+    h=`<h1>Vous arrêtez.</h1><p class="lead">C'est vous qui choisissez ce que nous gardons.</p>`+pile(
+      `<button class="btn pri" id="m_envoyer">Garder ce que j'ai répondu jusqu'ici</button><button class="btn sec" id="m_effacer">Ne rien garder, tout effacer</button><button class="btn ghost" id="m_retour">Retour</button>`);
+  } else if(MENU==="efface"){
+    h=`<div class="ok" aria-hidden="true">✓</div><h1>C'est fait.</h1><p class="lead">Rien n'a été gardé.</p>`+pile(`<button class="btn sec" id="m_fin">Recommencer pour une autre personne</button>`);
+  }
+  app.innerHTML=h; window.scrollTo(0,0);
+  const on=(id,f)=>{ const e=$("#"+id); if(e) e.onclick=f; };
+  on("m_continuer",()=>{ MENU=null; render(); });
+  on("m_retour",()=>{ MENU=(MENU==="recom"?"choix":"choix"); render(); });
+  on("m_recommencer",()=>{ MENU="recom"; render(); });
+  on("m_oui_recom",()=>{ S=fresh(); save(); MENU=null; render(); });
+  on("m_arreter",()=>{ MENU="arret"; render(); });
+  on("m_effacer",()=>{ S=fresh(); save(); MENU="efface"; render(); });
+  on("m_envoyer",()=>{ MENU=null; terminer(true); });
+  on("m_fin",()=>{ MENU=null; render(); });
+}
+
+/* ===== Fin, enregistrement, envoi ===== */
+function lireReponses(){ try{ return JSON.parse(localStorage.getItem(CLE_REPONSES)||"[]"); }catch(e){ return []; } }
+function ecrireReponses(l){ try{ localStorage.setItem(CLE_REPONSES, JSON.stringify(l)); }catch(e){} }
+async function envoyer(data){
+  if(!FORMULAIRE||!CHAMP) return "essai";
+  try{
+    const c=new AbortController(); const to=setTimeout(()=>c.abort(),12000);
+    await fetch(FORMULAIRE,{method:"POST",mode:"no-cors",body:new URLSearchParams({[CHAMP]:JSON.stringify(data)}),signal:c.signal});
+    clearTimeout(to); return "ok";
+  }catch(e){ return "echec"; }
+}
+let enCours=false;
+async function terminer(partiel){
+  if(enCours) return; enCours=true;
+  purge();
+  const fin=Date.now();
+  const data={version:VERSION,partiel:!!partiel,debut:new Date(S.t0||fin).toISOString(),fin:new Date(fin).toISOString(),duree_s:Math.round((fin-(S.t0||fin))/1000),ordre_noms:S.names.map(i=>NOMS[i]),reponses:S.a,temps_ms:S.qt};
+  const rec={id:(crypto.randomUUID?crypto.randomUUID():String(fin)),envoye:false,data};
+  const l=lireReponses(); l.push(rec); ecrireReponses(l);
+  S.fin=true; S.cur="fin"; S.partiel=!!partiel; save();
+  S.statut="attente"; render();
+  const r=await envoyer(data);
+  if(r==="ok"){ const l2=lireReponses(); const x=l2.find(y=>y.id===rec.id); if(x){x.envoye=true; ecrireReponses(l2);} }
+  S.statut=r; save(); if(S.cur==="fin") render();
+  enCours=false;
+}
+async function renvoyerEnAttente(){
+  if(!FORMULAIRE||!CHAMP) return 0;
+  const l=lireReponses(); let n=0;
+  for(const rec of l){ if(!rec.envoye){ const r=await envoyer(rec.data); if(r==="ok"){rec.envoye=true;n++;} } }
+  ecrireReponses(l); return n;
+}
+function renderFin(app){
+  let h=`<div class="ok" aria-hidden="true">✓</div><h1>${S.partiel?"Merci. Nous avons gardé ce que vous avez répondu.":"Merci beaucoup pour vos réponses."}</h1><p class="lead">C'est fait. Vous n'avez rien d'autre à faire.</p>`;
+  if(S.statut==="essai") h+=`<div class="essai"><b>Mode essai</b> : le formulaire d'envoi n'est pas encore branché. Les réponses sont gardées sur cet ordinateur seulement.</div>`;
+  if(S.statut==="echec") h+=`<div class="note">Un petit souci de connexion. Ce n'est pas de votre faute : vos réponses sont bien gardées et seront envoyées dès que possible.</div>`;
+  h+=`<div class="nav"><button class="btn ghost" id="nouveau">Recommencer pour une autre personne</button></div>`;
+  app.innerHTML=h; $("#nouveau").onclick=()=>{ S=fresh(); save(); render(); };
+}
+function renderIntro(app){
+  let h=`<div class="bar" aria-hidden="true"><i></i></div><h1>Vous et votre téléphone</h1>
+  <div class="card"><p style="margin-top:0"><b>Ce n'est pas un test.</b> Il n'y a pas de bonne ou de mauvaise réponse.</p>
+  <p>Nous préparons une méthode pour apprendre à se servir de son téléphone, à son rythme et sans peur de se tromper. Vos réponses nous aident à la construire.</p>
+  <p>Vos réponses sont anonymes : nous ne vous demandons ni votre nom ni votre numéro. <span class="small">(Sauf si, à la toute fin, vous choisissez de nous laisser un moyen de vous joindre : c'est facultatif.)</span></p>
+  <p style="margin-bottom:0">Vous pouvez passer une question si vous préférez ne pas répondre.</p></div>`;
+  if(!STOCK_OK) h+=`<div class="essai"><b>Attention</b> : ce navigateur ne garde rien en mémoire (navigation privée ?). Ne fermez pas la page avant la fin, sinon les réponses seraient perdues.</div>`;
+  if(reprise) h+=`<div class="note">Un questionnaire a été commencé sur cet ordinateur. Voulez-vous le reprendre ?</div><div class="nav"><button class="btn sec" id="neuf">Recommencer</button><button class="btn pri" id="reprendre">Reprendre où j'en étais</button></div>`;
+  else h+=`<div class="nav"><button class="btn pri" id="suivant">Commencer</button></div>`;
+  app.innerHTML=h;
+  const s=$("#suivant"); if(s) s.onclick=suivant;
+  const n=$("#neuf"); if(n) n.onclick=()=>{ S=fresh(); reprise=false; save(); render(); };
+  const r=$("#reprendre"); if(r) r.onclick=()=>{ reprise=false; render(); };
+}
+
+/* ===== Page Luc : #export ===== */
+function aplatir(o,pref,out){
+  for(const [k,v] of Object.entries(o||{})){
+    const kk=pref?pref+"__"+k:k;
+    if(Array.isArray(v)) out[kk]=v.join(" | ");
+    else if(v&&typeof v==="object") aplatir(v,kk,out);
+    else out[kk]=v==null?"":v;
+  }
+  return out;
+}
+function csv(l){
+  const lignes=l.map(r=>{ const o={enregistre_envoye:r.envoye?"oui":"non",version:r.data.version,debut:r.data.debut,fin:r.data.fin,duree_s:r.data.duree_s,ordre_noms:(r.data.ordre_noms||[]).join(" | ")}; aplatir(r.data.reponses,"",o); return o; });
+  const cols=[...new Set(lignes.flatMap(o=>Object.keys(o)))];
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  return "﻿"+cols.map(q).join(";")+"\n"+lignes.map(o=>cols.map(c=>q(o[c])).join(";")).join("\n");
+}
+function telecharger(nom,texte,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([texte],{type})); a.download=nom; a.click(); }
+function renderExport(app){
+  const l=lireReponses(); const att=l.filter(r=>!r.envoye).length;
+  app.innerHTML=`<p class="part">Page de Luc</p><h1>Réponses gardées sur cet ordinateur</h1>
+  <div class="card"><p style="margin:0"><b>${l.length}</b> questionnaire(s) enregistré(s), dont <b>${att}</b> pas encore envoyé(s) au formulaire.</p></div>
+  ${(!FORMULAIRE||!CHAMP)?`<div class="essai"><b>Mode essai</b> : le formulaire d'envoi n'est pas branché, rien n'est envoyé.</div>`:""}
+  <div class="nav" style="flex-wrap:wrap"><button class="btn pri" id="dcsv">Télécharger le tableau (CSV)</button><button class="btn sec" id="djson">Télécharger tout (JSON)</button><button class="btn sec" id="renv">Renvoyer ce qui n'est pas parti</button><button class="btn ghost" id="ret">Retour au questionnaire</button></div><p class="small" id="msg"></p>`;
+  $("#dcsv").onclick=()=>telecharger("reponses-questionnaire.csv",csv(l),"text/csv;charset=utf-8");
+  $("#djson").onclick=()=>telecharger("reponses-questionnaire.json",JSON.stringify(l,null,1),"application/json");
+  $("#renv").onclick=async()=>{ const n=await renvoyerEnAttente(); $("#msg").textContent=n+" envoyé(s)."; };
+  $("#ret").onclick=()=>{ location.hash=""; };
+}
+window.addEventListener("hashchange",render);
+window.addEventListener("beforeunload",e=>{ if(!STOCK_OK && S.cur!=="intro" && S.cur!=="fin" && Object.keys(S.a).length){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("online",renvoyerEnAttente);
+renvoyerEnAttente();
+render();
+</script>
+</body>
+</html>
